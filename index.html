@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Virus</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Poppins:wght@300;600&display=swap');
+
+        :root {
+            --primary: #ff4081;
+            --secondary: #f8bbd0;
+            --bg-gradient: linear-gradient(135deg, #ff9a9e 0%, #fecfef 99%, #fecfef 100%);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: var(--bg-gradient);
+            font-family: 'Poppins', sans-serif;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        /* --- Floating Flowers Background --- */
+        .flower {
+            position: absolute;
+            top: -10vh;
+            font-size: 2rem;
+            color: white;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            z-index: 1;
+            text-shadow: 0 5px 10px rgba(0,0,0,0.1);
+        }
+
+        @keyframes fall {
+            to {
+                transform: translateY(110vh) rotate(360deg);
+            }
+        }
+
+        /* --- The Envelope Container --- */
+        .container {
+            position: relative;
+            width: 100%;
+            max-width: 400px;
+            min-height: 450px;
+            z-index: 10;
+        }
+
+        /* --- The Envelope (Closed State) --- */
+        .envelope {
+            position: relative;
+            width: 100%;
+            min-height: 450px;
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.2);
+            transition: transform 0.8s ease-in-out;
+            transform-style: preserve-3d;
+            cursor: pointer;
+            overflow: visible;
+        }
+
+        .envelope-front {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 450px;
+            background: var(--primary);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            z-index: 2;
+            transition: transform 0.8s, opacity 0.8s;
+            border-radius: 10px;
+        }
+
+        .envelope-front::before {
+            content: "♥";
+            font-size: 8rem;
+            color: rgba(255, 255, 255, 0.3);
+            position: absolute;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 200px solid transparent;
+            border-right: 200px solid transparent;
+            border-top: 160px solid var(--secondary);
+            z-index: 3;
+            transition: transform 0.8s 0.2s;
+            transform-origin: top;
+            filter: drop-shadow(0 -3px 3px rgba(0,0,0,0.1));
+        }
+
+        .intro-text {
+            color: white;
+            padding: 20px;
+        }
+
+        .intro-text h1 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .intro-text p {
+            font-size: 1rem;
+            opacity: 0.9;
+            line-height: 1.5;
+        }
+
+        /* --- The Card (Inside) --- */
+        .card-content {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 450px;
+            background: #fff;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-start;
+            align-items: center;
+            padding: 50px 30px 30px 30px;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(50px);
+            transition: all 0.8s ease;
+            z-index: 1;
+            border-radius: 10px;
+            overflow-y: auto;
+            max-height: 80vh;
+        }
+
+        /* Custom scrollbar styling */
+        .card-content::-webkit-scrollbar {
+            width: 5px;
+        }
+        .card-content::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        .card-content::-webkit-scrollbar-thumb {
+            background: var(--primary);
+            border-radius: 5px;
+        }
+
+        .card-content h2 {
+            font-family: 'Dancing Script', cursive;
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 25px;
+        }
+
+        .card-content p {
+            color: #555;
+            line-height: 1.8;
+            font-size: 1rem;
+            margin-bottom: 25px;
+            width: 100%;
+        }
+
+        .signature {
+            font-family: 'Dancing Script', cursive;
+            font-size: 1.8rem;
+            color: var(--primary);
+            margin-top: auto;
+            padding-top: 20px;
+        }
+
+        /* --- Animations on Open --- */
+        .envelope.open {
+            transform: translateY(-20px);
+        }
+
+        .envelope.open .envelope-front {
+            transform: rotateX(110deg);
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope.open .envelope-flap {
+            transform: translateX(-50%) rotateX(110deg);
+        }
+
+        .envelope.open .card-content {
+            opacity: 1;
+            transform: translateY(0);
+            z-index: 4;
+        }
+
+        /* Decorations around the message - MOVED TO CORNERS */
+        .bouquet {
+            font-size: 2.5rem;
+            position: absolute;
+            animation: float 3s ease-in-out infinite;
+            user-select: none;
+        }
+
+        .b-left { top: 5px; left: 5px; animation-delay: 0s; }
+        .b-right { top: 5px; right: 5px; animation-delay: 1s; }
+        .b-top { bottom: 5px; left: 5px; font-size: 2rem; animation-delay: 0.5s; }
+        .b-bottom { bottom: 5px; right: 5px; font-size: 2rem; animation-delay: 0.8s; }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Background Flowers Container -->
+    <div id="flowers-container"></div>
+
+    <div class="container">
+        <!-- The Envelope Cover -->
+        <div class="envelope" id="envelope" onclick="openCard()">
+            <div class="envelope-flap"></div>
+            <div class="envelope-front">
+                <div class="intro-text">
+                    <h1>Hello Marii,</h1>
+                    <p>May secret akong nilagay,<br>nakalagay sa loob wehehe.</p>
+                    <p style="margin-top: 20px; font-weight: bold; text-decoration: underline;">Click to Open</p>
+                </div>
+            </div>
+
+            <!-- The Inner Message Card -->
+            <div class="card-content">
+                <!-- Decorative Bouquets - MOVED TO CORNERS -->
+                <div class="bouquet b-left">🌹</div>
+                <div class="bouquet b-right">💐</div>
+                <div class="bouquet b-top">🌸</div>
+                <div class="bouquet b-bottom">🌷</div>
+
+                <h2>Happy Birthday Mari!</h2>
+      
+                    Hiii mariii, happy 18th birthday! Gabi na and baka yung mga sinasabi ko dito is magugulo or hindi maintindihan kasi may iba akong utak pag gantong oras ei. Medyo simple lang itong birthday gift ko and iba ito sa valentines gift na may picture mo pa. Mas marami akong ilalagay na message dito kaysa doon sa valentines gift. Pero gusto ko lang din sabihin na i'm sorry if i wasn't able to give you any gifts in person for now, that's why ito muna yung gift ko para sa iyo, hindi naman ito magara or kagandahan masyado. Yung message talaga para saakin yung nag bibigay ng kagandahan. Medyo nahihiya nga ako isend to ei, birthday mo tapos hindi lang normal na birthday kaya nanghihinayang ako kasi ito lang currently yung maibibigay ko
+                    Gusto ko lang sabihin na i hope that one day, you will be able to achieve the dreams that you want. I hope na maging successful ka in the future, i will be here supporting you even if the distance is far or not, even if i'm not there. Since birthday mo, sobrang dami talaga nitong sasabihin ko. I'm gonna confess, gusto parin kita. hindi nawala yung feelings ko towards you kahit na we had to grow apart from each other. Hindi siya nawala, in the those 3 months of me finding myself, ikaw lang talaga iniisip ko
+               Like parang ikaw lang talaga gusto ng puso ko walang iba (ang jejemon), pero totoo. Gusto parin kita kahit ngayon, kahit na parang bang bff premium tayo WHAAHAHAHAHAH. Hindi ko nga alam kung may chance paba ako sayo or kung bibigyan moba ako ng chance ei. Since I'm the reason why you had to left which I completely understand because maybe i was so obsessed with you that hindi ko narealized na nasasaktan na pala kita mentally. Yung 3 months na iyon parang 3 years ei, marami akong narealized and tinatry ko nang hindi bumalik sa dating ako na iyo. I hope that this year and the future years will treat you good. Uyy wag mo palang kalimutan na alagaan yung sarili mo kasi alam ko na sobrang hard working person ka to the point na hindi mo na maalagaan sarili mo ei. Baka naguguluhan kana sa mga sinasabi ko kasi ako oo e WAHAHAHAHAHAHAH. ayun lang. I hope someday is matupad yung mga pangarap mo. Dapat saktong 12am ko ito isesend ei ano ba iyannn
+        .      Wishing you a happiest happy birthday ever!!! 
+                    <br><br>
+                    Sana kapag pwede na, pwede pa.
+                    
+                    <br><br>
+                    HAPPY BIRTHDAY ULITTT MARIII! 🥳
+              WISHING YOU THE BEST BIRTHDAY EVER!
+              
+                </p>
+                <div class="signature">From: JM ❤️</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 1. Function to generate background flowers
+        function createFlowers() {
+            const container = document.getElementById('flowers-container');
+            const flowerTypes = ['🌸', '🌺', '🌻', '🌹', '🌷', '💐', '✨', '❤️'];
+            
+            // Create 30 floating flowers
+            for (let i = 0; i < 30; i++) {
+                const flower = document.createElement('div');
+                flower.classList.add('flower');
+                flower.innerText = flowerTypes[Math.floor(Math.random() * flowerTypes.length)];
+                
+                // Random positioning and animation speed
+                flower.style.left = Math.random() * 100 + 'vw';
+                flower.style.animationDuration = (Math.random() * 5 + 5) + 's';
+                flower.style.animationDelay = (Math.random() * 5) + 's';
+                
+                container.appendChild(flower);
+            }
+        }
+
+        // 2. Function to open the card
+        function openCard() {
+            const envelope = document.getElementById('envelope');
+            envelope.classList.add('open');
+        }
+
+        // Initialize
+        createFlowers();
+    </script>
+</body>
+</html>
